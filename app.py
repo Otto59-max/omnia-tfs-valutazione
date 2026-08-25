@@ -27,8 +27,8 @@ with tab1:
         stringa_rif = f"{consolato}|{scuola}|{classe}|{data}|{relatore}"
         nome_pdf = f"schede_{classe.replace(' ', '_')}.pdf"
         
-        with St.spinner("Generazione del PDF in corso..."):
-            # Usiamo sys.executable per puntare esattamente al Python corrente di Streamlit
+        with st.spinner("Generazione del PDF in corso..."):
+            # Usiamo sys.executable per puntare al Python corretto del server
             cmd = [sys.executable, "genera_schede.py", "--rif", stringa_rif, "--copie", str(int(copie)), "--out", nome_pdf, "--template", "template.json"]
             subprocess.run(cmd, check=True)
             
@@ -51,7 +51,6 @@ with tab2:
             nome_excel = "risultati_valutazione.xlsx"
             
             with st.spinner("Analisi ottica (OMR) in corso... Attendere."):
-                # Usiamo sys.executable anche qui
                 cmd = [sys.executable, "leggi_schede.py", "temp_scansione.pdf", "--template", "template.json", "--out", nome_excel, "--commenti", "cartella_commenti"]
                 result = subprocess.run(cmd, capture_output=True, text=True)
             
@@ -62,3 +61,4 @@ with tab2:
             else:
                 st.error("Errore durante l'elaborazione delle schede.")
                 st.code(result.stderr)
+
