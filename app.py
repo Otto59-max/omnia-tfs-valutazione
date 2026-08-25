@@ -1,6 +1,7 @@
 import streamlit as st
 import subprocess
 import os
+import sys
 
 st.set_page_config(page_title="OMNIA-TFS Gestione Schede", page_icon="📋", layout="centered")
 
@@ -26,8 +27,9 @@ with tab1:
         stringa_rif = f"{consolato}|{scuola}|{classe}|{data}|{relatore}"
         nome_pdf = f"schede_{classe.replace(' ', '_')}.pdf"
         
-        with st.spinner("Generazione del PDF in corso..."):
-            cmd = ["python", "genera_schede.py", "--rif", stringa_rif, "--copie", str(int(copie)), "--out", nome_pdf, "--template", "template.json"]
+        with St.spinner("Generazione del PDF in corso..."):
+            # Usiamo sys.executable per puntare esattamente al Python corrente di Streamlit
+            cmd = [sys.executable, "genera_schede.py", "--rif", stringa_rif, "--copie", str(int(copie)), "--out", nome_pdf, "--template", "template.json"]
             subprocess.run(cmd, check=True)
             
         if os.path.exists(nome_pdf):
@@ -43,14 +45,14 @@ with tab2:
     
     if file_scansione is not None:
         if st.button("Elabora e Leggi Schede", type="primary"):
-            # Salva temporaneamente il file caricato dall'utente
             with open("temp_scansione.pdf", "wb") as f:
                 f.write(file_scansione.getbuffer())
                 
             nome_excel = "risultati_valutazione.xlsx"
             
             with st.spinner("Analisi ottica (OMR) in corso... Attendere."):
-                cmd = ["python", "leggi_schede.py", "temp_scansione.pdf", "--template", "template.json", "--out", nome_excel, "--commenti", "cartella_commenti"]
+                # Usiamo sys.executable anche qui
+                cmd = [sys.executable, "leggi_schede.py", "temp_scansione.pdf", "--template", "template.json", "--out", nome_excel, "--commenti", "cartella_commenti"]
                 result = subprocess.run(cmd, capture_output=True, text=True)
             
             if os.path.exists(nome_excel):
@@ -58,5 +60,5 @@ with tab2:
                 with open(nome_excel, "rb") as file:
                     st.download_button(label="📥 Scarica i Risultati in Excel", data=file, file_name=nome_excel, mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
             else:
-                st.error("Errore durante l'elaborazione delle schede. Assicurati che il template.json sia stato generato nella Tab 1 dello stesso server.")
+                st.error("Errore durante l'elaborazione delle schede.")
                 st.code(result.stderr)
